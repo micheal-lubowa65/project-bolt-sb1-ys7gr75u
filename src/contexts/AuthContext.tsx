@@ -6,6 +6,8 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  isAdmin: boolean;
+  adminLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -17,6 +19,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setIsAdmin(false);
+    if (loading) return () => { active = false; };
+    if (!user) { setAdminLoading(false); return () => { active = false; }; }
+    setAdminLoading(true);
+    supabase.rpc('is_site_admin').then(({ data, error }) => {
+      if (!active) return;
+      setIsAdmin(!error && data === true);
+      setAdminLoading(false);
+    });
+    return () => { active = false; };
+  }, [user?.id, loading]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -68,6 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     session,
     loading,
+    isAdmin,
+    adminLoading,
     signIn,
     signUp,
     signOut,

@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  # Never serve HTML for missing JavaScript, CSS or images.
+  RewriteRule ^assets/ - [L]
+  RewriteRule \.(js|css|png|jpe?g|gif|svg|ico|webp|xml|txt)$ - [L,NC]
+  RewriteRule ^ index.html [L]
+</IfModule>

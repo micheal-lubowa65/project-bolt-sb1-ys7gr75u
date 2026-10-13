@@ -4,6 +4,7 @@ import { blogPosts as staticBlogPosts } from '../data/blogPosts';
 import Button from '../components/Button';
 import { getPublishedBlogs, Blog as BlogType } from '../lib/database';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
+import { pageUrl } from '../lib/seo';
 
 interface BlogProps {
   onNavigate: (page: string, slug?: string) => void;
@@ -57,7 +58,7 @@ function BlogCard({ post, index, onNavigate }: { post: BlogType; index: number; 
         </div>
 
         <h2 className="text-2xl md:text-3xl font-bold text-[#0047AB] mb-4">
-          {post.title}
+          <a href={pageUrl('blog-post', post.slug)}>{post.title}</a>
         </h2>
 
         <p className="text-gray-700 mb-6 leading-relaxed">

@@ -27,7 +27,7 @@ type ViewMode = 'dashboard' | 'create' | 'edit';
 type ActiveTab = 'contacts' | 'messages' | 'donations' | 'blogs';
 
 export default function AdminBlog({ onNavigate }: AdminBlogProps) {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut, isAdmin, adminLoading } = useAuth();
 
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('contacts');
@@ -62,10 +62,10 @@ export default function AdminBlog({ onNavigate }: AdminBlogProps) {
   }, [user, loading, onNavigate]);
 
   useEffect(() => {
-    if (user) {
+    if (user && isAdmin && !adminLoading) {
       loadAllData();
     }
-  }, [user]);
+  }, [user, isAdmin, adminLoading]);
 
   const loadAllData = async () => {
     setDataLoading(true);
@@ -278,7 +278,7 @@ export default function AdminBlog({ onNavigate }: AdminBlogProps) {
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
-  if (loading) {
+  if (loading || adminLoading) {
     return (
       <div className="min-h-screen pt-20 bg-gray-50 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#0047AB]" />
@@ -288,6 +288,10 @@ export default function AdminBlog({ onNavigate }: AdminBlogProps) {
 
   if (!user) {
     return null;
+  }
+
+  if (!isAdmin) {
+    return <div className="min-h-screen pt-32 px-4 text-center"><h1 className="text-3xl font-bold mb-4">Admin access required</h1><p>Your account is not approved to access this dashboard.</p><Button onClick={handleLogout} variant="primary">Sign out</Button></div>;
   }
 
   if (viewMode === 'create' || viewMode === 'edit') {

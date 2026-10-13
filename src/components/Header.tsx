@@ -1,3 +1,4 @@
+import { pageUrl } from '../lib/seo';
 import { useState } from 'react';
 import { Menu, X, Heart } from 'lucide-react';
 
@@ -33,16 +34,17 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               />
             </div>
             <div className="ml-3 min-w-0">
-              <h1 className="text-xl font-bold text-[#0047AB] group-hover:text-[#A855F7] transition-colors duration-300 truncate">JPM Foundation</h1>
+              <p className="text-xl font-bold text-[#0047AB] group-hover:text-[#A855F7] transition-colors duration-300 truncate">JPM Foundation</p>
               <p className="text-xs text-gray-600 font-medium">International</p>
             </div>
           </div>
 
           <div className="hidden md:flex items-center space-x-6">
             {navigation.map((item) => (
-              <button
+              <a
+                href={pageUrl(item.href)}
                 key={item.name}
-                onClick={() => onNavigate(item.href)}
+                onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate(item.href); }}
                 className={`relative text-sm font-semibold transition-all duration-300 py-2 ${
                   currentPage === item.href
                     ? 'text-[#A855F7]'
@@ -55,7 +57,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                     currentPage === item.href ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />
-              </button>
+              </a>
             ))}
             <button
               onClick={() => onNavigate('donate')}
@@ -82,9 +84,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           <div className="md:hidden pb-4 animate-fade-in">
             <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg">
               {navigation.map((item) => (
-                <button
+                <a
+                  href={pageUrl(item.href)}
                   key={item.name}
-                  onClick={() => {
+                  onClick={(event) => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
                     onNavigate(item.href);
                     setIsMenuOpen(false);
                   }}
@@ -95,7 +100,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   }`}
                 >
                   {item.name}
-                </button>
+                </a>
               ))}
               <button
                 onClick={() => {

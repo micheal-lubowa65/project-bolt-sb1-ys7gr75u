@@ -3,6 +3,7 @@ import { Calendar, ArrowLeft, Share2, Facebook, Twitter, Loader2 } from 'lucide-
 import { blogPosts as staticBlogPosts } from '../data/blogPosts';
 import Button from '../components/Button';
 import { getBlogBySlug, Blog } from '../lib/database';
+import { updateSeo } from '../lib/seo';
 
 interface BlogPostProps {
   slug: string;
@@ -12,6 +13,11 @@ interface BlogPostProps {
 export default function BlogPost({ slug, onNavigate }: BlogPostProps) {
   const [post, setPost] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (post) updateSeo('blog-post', slug, post);
+    else if (!loading) updateSeo('not-found');
+  }, [post, slug, loading]);
 
   useEffect(() => {
     async function fetchPost() {

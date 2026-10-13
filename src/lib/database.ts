@@ -67,11 +67,9 @@ export async function submitContact(contact: Omit<Contact, 'id' | 'created_at'>)
     insertData.phone = contact.phone.trim();
   }
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('contacts')
-    .insert([insertData])
-    .select()
-    .maybeSingle();
+    .insert([insertData]);
 
   if (error) {
     console.error('Supabase contact insert error details:', {
@@ -82,7 +80,7 @@ export async function submitContact(contact: Omit<Contact, 'id' | 'created_at'>)
     });
     throw new Error(error.message || 'Failed to submit contact form');
   }
-  return data;
+  return { success: true };
 }
 
 export async function submitMessageOfHope(message: Omit<MessageOfHope, 'id' | 'created_at'>) {
@@ -105,19 +103,11 @@ export async function submitMessageOfHope(message: Omit<MessageOfHope, 'id' | 'c
     insertData.message_type = message.message_type.trim();
   }
 
-  // By default do not display until an admin approves
-  if (typeof message.display === 'boolean') {
-    // allow explicit override
-    (insertData as any).display = message.display;
-  } else {
-    (insertData as any).display = false;
-  }
+  // Approval is controlled by admins in the database.
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('messages_of_hope')
-    .insert([insertData])
-    .select()
-    .maybeSingle();
+    .insert([insertData]);
 
   if (error) {
     console.error('Supabase message insert error details:', {
@@ -128,7 +118,7 @@ export async function submitMessageOfHope(message: Omit<MessageOfHope, 'id' | 'c
     });
     throw new Error(error.message || 'Failed to submit message of hope');
   }
-  return data;
+  return { success: true };
 }
 
 export async function submitDonation(donation: Omit<Donation, 'id' | 'created_at'>) {
@@ -156,17 +146,15 @@ export async function submitDonation(donation: Omit<Donation, 'id' | 'created_at
     insertData.message = donation.message.trim();
   }
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('donations')
-    .insert([insertData])
-    .select()
-    .maybeSingle();
+    .insert([insertData]);
 
   if (error) {
     console.error('Supabase donation insert error:', error);
     throw new Error(error.message || 'Failed to submit donation');
   }
-  return data;
+  return { success: true };
 }
 
 export async function getPublishedBlogs() {
@@ -288,6 +276,11 @@ export async function getAllContacts() {
 }
 
 export async function getAllMessagesOfHope(onlyDisplayed = false) {
+  if (onlyDisplayed) {
+    const { data, error } = await supabase.rpc('get_public_messages_of_hope');
+    if (error) throw error;
+    return data as MessageOfHope[];
+  }
   let query = supabase
     .from('messages_of_hope')
     .select('*')

@@ -11,32 +11,29 @@ import Contact from './pages/Contact';
 import AdminBlog from './pages/AdminBlog';
 import Login from './pages/Login';
 import { AuthProvider } from './contexts/AuthContext';
+import { pageUrl, readRoute, updateSeo } from './lib/seo';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [blogSlug, setBlogSlug] = useState('');
+  const [currentPage, setCurrentPage] = useState(() => readRoute().page);
+  const [blogSlug, setBlogSlug] = useState(() => readRoute().slug);
 
   useEffect(() => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'admin-blog') {
-      setCurrentPage('admin-blog');
-    }
+    const syncRoute = () => { const route = readRoute(); setCurrentPage(route.page); setBlogSlug(route.slug); };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => { window.removeEventListener('popstate', syncRoute); window.removeEventListener('hashchange', syncRoute); };
   }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  useEffect(() => { updateSeo(currentPage, blogSlug); }, [currentPage, blogSlug]);
+
   const handleNavigation = (page: string, slug?: string) => {
     setCurrentPage(page);
-    if (slug) {
-      setBlogSlug(slug);
-    }
-    if (page === 'admin-blog') {
-      window.location.hash = 'admin-blog';
-    } else {
-      window.location.hash = '';
-    }
+    setBlogSlug(slug || '');
+    window.history.pushState(null, '', pageUrl(page, slug));
   };
 
   const renderPage = () => {
@@ -60,7 +57,7 @@ function App() {
       case 'admin-blog':
         return <AdminBlog onNavigate={handleNavigation} />;
       default:
-        return <Home onNavigate={handleNavigation} />;
+        return <div className="pt-32 pb-24 text-center"><h1 className="text-3xl font-bold">Page Not Found</h1><a href="/">Return to Home</a></div>;
     }
   };
 

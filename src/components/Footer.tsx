@@ -1,3 +1,4 @@
+import { pageUrl } from '../lib/seo';
 import { Heart, Mail, MapPin, Phone, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 
 interface FooterProps {
@@ -50,29 +51,29 @@ export default function Footer({ onNavigate }: FooterProps) {
             </h4>
             <ul className="space-y-2">
               <li>
-                <button onClick={() => onNavigate('home')} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                <a href={pageUrl('home')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('home'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   Home
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onNavigate('about')} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                <a href={pageUrl('about')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('about'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   About Us
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onNavigate('impact')} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                <a href={pageUrl('impact')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('impact'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   Our Impact
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onNavigate('blog')} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                <a href={pageUrl('blog')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('blog'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   Blog
-                </button>
+                </a>
               </li>
               <li>
-                <button onClick={() => onNavigate('contact')} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                <a href={pageUrl('contact')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('contact'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   Contact
-                </button>
+                </a>
               </li>
             </ul>
           </div>
