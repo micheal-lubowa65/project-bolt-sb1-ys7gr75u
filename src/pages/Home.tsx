@@ -184,7 +184,7 @@ export default function Home({ onNavigate }: HomeProps) {
                 About JPM Foundation International
               </h2>
               <p className="text-gray-700 mb-4 leading-relaxed">
-                Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei, JPM Foundation International is a UK-registered charitable company dedicated to empowering underserved and marginalized communities in the developing world.
+                Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei, J PHEOBE MUZEI (JPM) FOUNDATION INTERNATIONAL is a charitable organization registered with the Charity Commission for England and Wales under Charity Number 1219824. The Foundation is dedicated to empowering underserved and marginalized communities across the developing world by facilitating access to quality healthcare, education and supporting community development.
               </p>
               <p className="text-gray-700 mb-6 leading-relaxed">
                 Since 2007, we've been a beacon of hope in Eastern Uganda, guided by love, faith, and a deep sense of purpose for humanity. Our work is rooted in the belief that every individual deserves to live with dignity and a sense of purpose.
