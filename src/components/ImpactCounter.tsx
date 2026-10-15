@@ -8,9 +8,10 @@ interface ImpactCounterProps {
 }
 
 export default function ImpactCounter({ end, duration = 2000, label, suffix = '' }: ImpactCounterProps) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(typeof window === 'undefined' ? end : 0);
   const [hasAnimated, setHasAnimated] = useState(false);
   const counterRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef<number>();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -20,7 +21,6 @@ export default function ImpactCounter({ end, duration = 2000, label, suffix = ''
             setHasAnimated(true);
 
             let startTime: number;
-            let animationFrame: number;
 
             const animate = (currentTime: number) => {
               if (!startTime) startTime = currentTime;
@@ -29,11 +29,11 @@ export default function ImpactCounter({ end, duration = 2000, label, suffix = ''
               setCount(Math.floor(progress * end));
 
               if (progress < 1) {
-                animationFrame = requestAnimationFrame(animate);
+                animationFrameRef.current = requestAnimationFrame(animate);
               }
             };
 
-            animationFrame = requestAnimationFrame(animate);
+            animationFrameRef.current = requestAnimationFrame(animate);
           }
         });
       },
@@ -45,6 +45,7 @@ export default function ImpactCounter({ end, duration = 2000, label, suffix = ''
     }
 
     return () => {
+      if (animationFrameRef.current !== undefined) cancelAnimationFrame(animationFrameRef.current);
       if (counterRef.current) {
         observer.unobserve(counterRef.current);
       }

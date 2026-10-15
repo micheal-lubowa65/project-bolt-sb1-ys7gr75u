@@ -1,13 +1,25 @@
+import { useEffect, useRef, useState } from 'react';
 import { pageUrl } from '../lib/seo';
-import { Heart, Mail, MapPin, Phone, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
+import { Heart, Mail, Phone, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
 }
 
 export default function Footer({ onNavigate }: FooterProps) {
+  const footerRef = useRef<HTMLElement>(null);
+  const [ribbonVisible, setRibbonVisible] = useState(false);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => setRibbonVisible(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <footer className="bg-gradient-to-br from-[#0047AB] via-[#003380] to-[#0047AB] text-white relative overflow-hidden">
+    <footer ref={footerRef} data-ribbon-active={ribbonVisible} className="bg-gradient-to-br from-[#0047AB] via-[#003380] to-[#0047AB] text-white relative overflow-hidden">
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-10 left-20 w-64 h-64 bg-[#A855F7] rounded-full blur-3xl animate-float"></div>
         <div className="absolute bottom-20 right-10 w-80 h-80 bg-purple-400 rounded-full blur-3xl animate-float-slow"></div>
@@ -16,9 +28,12 @@ export default function Footer({ onNavigate }: FooterProps) {
 
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#A855F7] to-transparent animate-shimmer"></div>
 
-      <div className="relative">
-        <svg className="absolute top-0 left-0 w-full h-24 text-white/5" viewBox="0 0 1200 120" preserveAspectRatio="none">
-          <path d="M0,0 Q300,60 600,30 T1200,0 L1200,120 L0,120 Z" fill="currentColor"/>
+      <div className="absolute inset-x-0 top-0 h-36 overflow-hidden pointer-events-none" aria-hidden="true">
+        <svg className="footer-ribbon text-white/5" viewBox="0 0 2400 144" preserveAspectRatio="none" focusable="false">
+          <path d="M0,36 Q300,0 600,36 T1200,36 T1800,36 T2400,36 V144 H0 Z" fill="currentColor" />
+        </svg>
+        <svg className="footer-ribbon footer-ribbon-secondary text-blue-200/5" viewBox="0 0 2400 144" preserveAspectRatio="none" focusable="false">
+          <path d="M0,60 Q300,110 600,60 T1200,60 T1800,60 T2400,60 V144 H0 Z" fill="currentColor" />
         </svg>
       </div>
 
@@ -84,13 +99,6 @@ export default function Footer({ onNavigate }: FooterProps) {
               Contact Info
             </h4>
             <ul className="space-y-2">
-              <li className="flex items-start gap-2 text-sm">
-                <MapPin className="w-4 h-4 mt-1 flex-shrink-0" />
-                <span>2nd Floor, 5 High Street
-Westbury-on-Trym, Bristol, BS9 3BY.
-United Kingdom</span>
-               
-              </li>
               <li className="flex items-center gap-2 text-sm">
                 <Mail className="w-4 h-4 flex-shrink-0" />
                 <span>info.jpmf@gmail.com</span>
@@ -149,7 +157,7 @@ United Kingdom</span>
 
           <div className="text-center text-sm text-gray-200">
             <p className="font-medium">© {new Date().getFullYear()} JPM Foundation International. All rights reserved.</p>
-            <p className="mt-2 text-white/70">UK-registered charitable company | Founded by Ms. Cissy Odu</p>
+            <p className="mt-2 text-white/70">UK-registered Charity | Founded by Ms. Cissy Odu</p>
           </div>
 
           <div className="flex justify-center gap-2 mt-6">

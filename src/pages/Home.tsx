@@ -32,7 +32,6 @@ export default function Home({ onNavigate }: HomeProps) {
   const [featuredBlogs, setFeaturedBlogs] = useState<Blog[]>([]);
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [messages, setMessages] = useState<MessageOfHope[]>([]);
-  const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
   const [currentDonorIndex, setCurrentDonorIndex] = useState(0);
   const [currentBeneficiaryIndex, setCurrentBeneficiaryIndex] = useState(0);
 
@@ -183,8 +182,11 @@ export default function Home({ onNavigate }: HomeProps) {
               <h2 className="text-3xl md:text-4xl font-bold text-[#0047AB] mb-6">
                 About JPM Foundation International
               </h2>
-              <p className="text-gray-700 mb-4 leading-relaxed">
-                Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei, J PHEOBE MUZEI (JPM) FOUNDATION INTERNATIONAL is a charitable organization registered with the Charity Commission for England and Wales under Charity Number 1219824. The Foundation is dedicated to empowering underserved and marginalized communities across the developing world by facilitating access to quality healthcare, education and supporting community development.
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
+                1219824 J PHEOBE MUZEI FOUNDATION INTERNATIONAL is registered with the Charity Commission for England and Wales. Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei, the Foundation reflects her enduring commitment to philanthropy. Born, raised, and educated in Uganda, Cissy worked as a nurse before dedicating herself to community service after relocating to the United Kingdom in the early 2000s.
+              </p>
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
+                The Foundation is dedicated to empowering underserved and marginalized communities across the developing world by facilitating access to quality healthcare, education and supporting community development.
               </p>
               <p className="text-gray-700 mb-6 leading-relaxed">
                 Since 2007, we've been a beacon of hope in Eastern Uganda, guided by love, faith, and a deep sense of purpose for humanity. Our work is rooted in the belief that every individual deserves to live with dignity and a sense of purpose.

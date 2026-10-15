@@ -57,14 +57,6 @@ export default function About() {
     return () => clearInterval(interval);
   }, [beneficiaryMessages.length]);
 
-  const truncateTo50Words = (text: string) => {
-    const words = text.split(' ');
-    if (words.length > 50) {
-      return words.slice(0, 50).join(' ') + '...';
-    }
-    return text;
-  };
-
   return (
     <div className="min-h-screen pt-20">
       <section className="bg-gradient-to-r from-[#0047AB] to-[#A855F7] text-white py-20 px-4">
@@ -84,8 +76,11 @@ export default function About() {
               className={`scroll-animate-left ${backgroundLeft.isVisible ? 'scroll-visible' : ''}`}
             >
               <h2 className="text-3xl font-bold text-[#0047AB] mb-6">Our Background</h2>
-              <p className="text-gray-700 mb-4 leading-relaxed">
-                J PHEOBE MUZEI (JPM) FOUNDATION INTERNATIONAL is a charitable organization registered with the Charity Commission for England and Wales under Charity Number 1219824. Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei. Born, raised, and educated in Uganda, Cissy worked as a nurse before dedicating herself to community service after relocating to the United Kingdom in the early 2000s.
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
+                1219824 J PHEOBE MUZEI FOUNDATION INTERNATIONAL is registered with the Charity Commission for England and Wales. Founded by Ms. Cissy Odu and named in honor of her parents, John and Phoebe Muzei, the Foundation reflects her enduring commitment to philanthropy. Born, raised, and educated in Uganda, Cissy worked as a nurse before dedicating herself to community service after relocating to the United Kingdom in the early 2000s.
+              </p>
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
+                The Foundation is dedicated to empowering underserved and marginalized communities across the developing world by facilitating access to quality healthcare, education and supporting community development.
               </p>
               <p className="text-gray-700 mb-4 leading-relaxed">
                 Cissy's philanthropic journey began in 2007, supporting communities in her birthplace. This commitment culminated in the formal establishment of JPM Foundation International in 2007.
@@ -173,10 +168,10 @@ export default function About() {
               className={`scroll-animate-left ${focusSection.isVisible ? 'scroll-visible' : ''}`}
             >
               <h3 className="text-2xl font-bold text-[#0047AB] mb-4">Our Focus</h3>
-              <p className="text-gray-700 mb-4 leading-relaxed">
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
                 We are dedicated to fostering equitable access to quality healthcare, education, housing, and economic empowerment for impoverished and marginalized communities in the developing world.
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-gray-700 leading-relaxed text-justify">
                 Since 2007, our initiatives have been concentrated in Eastern Uganda. With continued support, we aim to extend our reach to other vulnerable communities across Uganda and neighboring countries—particularly Congo and South Sudan.
               </p>
             </div>
@@ -185,10 +180,10 @@ export default function About() {
               className={`scroll-animate-right scroll-delay-200 ${operationSection.isVisible ? 'scroll-visible' : ''}`}
             >
               <h3 className="text-2xl font-bold text-[#A855F7] mb-4">Our Operation</h3>
-              <p className="text-gray-700 mb-4 leading-relaxed">
+              <p className="text-gray-700 mb-4 leading-relaxed text-justify">
                 JPM Foundation International operates within a robust organizational framework comprising a Board of Trustees, Chief Operating Officer, Regional Ambassadors, Community Representatives, and Community Support Teams.
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-gray-700 leading-relaxed text-justify">
                 Each plays a vital role in providing overall oversight, strategic planning and implementation direction, regional coordination, grassroots supervision, and project execution. The organization upholds strong operational ethics and adheres to a strict code of conduct, ensuring transparency and accountability in all operations.
               </p>
             </div>

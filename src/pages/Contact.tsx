@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Mail, MapPin, Phone, Send, Heart, Loader2 } from 'lucide-react';
+import { Mail, Phone, Send, Heart, Loader2 } from 'lucide-react';
 import Button from '../components/Button';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
 import { submitContact, submitMessageOfHope } from '../lib/database';
 
 export default function Contact() {
-  const locationCard = useScrollAnimation(0.2);
   const emailCard = useScrollAnimation(0.2);
   const phoneCard = useScrollAnimation(0.2);
   const contactFormSection = useScrollAnimation(0.2);
@@ -90,21 +89,7 @@ export default function Contact() {
 
       <section className="py-16 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            <div
-              ref={locationCard.elementRef as React.RefObject<HTMLDivElement>}
-              className={`text-center p-6 scroll-animate ${locationCard.isVisible ? 'scroll-visible' : ''}`}
-            >
-              <div className="bg-[#A855F7] rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <MapPin className="w-8 h-8 text-white" />
-              </div>
-              <h3 className="font-bold text-[#0047AB] mb-2">Our Location</h3>
-              <p className="text-gray-600">2nd Floor, 5 High Street
-Westbury-on-Trym</p>
-              <p className="text-gray-600">Bristol, BS9 3BY.
-United Kingdom</p>
-            </div>
-
+          <div className="grid md:grid-cols-2 gap-8 mb-16">
             <div
               ref={emailCard.elementRef as React.RefObject<HTMLDivElement>}
               className={`text-center p-6 scroll-animate scroll-delay-100 ${emailCard.isVisible ? 'scroll-visible' : ''}`}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export function useScrollAnimation(threshold = 0.1) {
   const elementRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(typeof window === 'undefined');
 
   useEffect(() => {
     const observer = new IntersectionObserver(

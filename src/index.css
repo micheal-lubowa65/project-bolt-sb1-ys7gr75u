@@ -206,3 +206,34 @@ html {
 body {
   overflow-x: hidden;
 }
+
+/* Two matching wave periods make the footer ribbon loop seamlessly. */
+.footer-ribbon {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 200%;
+  height: 100%;
+  animation: footer-ribbon-flow 24s linear infinite;
+  animation-play-state: paused;
+}
+
+.footer-ribbon-secondary {
+  animation-duration: 32s;
+  animation-direction: reverse;
+}
+
+footer[data-ribbon-active="true"] .footer-ribbon {
+  animation-play-state: running;
+}
+
+@keyframes footer-ribbon-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-ribbon {
+    animation: none;
+    transform: none;
+  }
+}

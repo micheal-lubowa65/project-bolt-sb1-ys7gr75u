@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Calendar, ArrowLeft, Share2, Facebook, Twitter, Loader2 } from 'lucide-react';
 import { blogPosts as staticBlogPosts } from '../data/blogPosts';
 import Button from '../components/Button';
 import { getBlogBySlug, Blog } from '../lib/database';
 import { updateSeo } from '../lib/seo';
+
+const BlogContent = lazy(() => import('../components/BlogContent'));
 
 interface BlogPostProps {
   slug: string;
@@ -78,44 +80,6 @@ export default function BlogPost({ slug, onNavigate }: BlogPostProps) {
     window.open(`https://wa.me/?text=${encodeURIComponent(post.title + ' ' + window.location.href)}`, '_blank');
   };
 
-  const renderContent = (content: string) => {
-    const lines = content.split('\n');
-    return lines.map((line, index) => {
-      if (line.startsWith('## ')) {
-        return (
-          <h2 key={index} className="text-2xl md:text-3xl font-bold text-[#0047AB] mt-8 mb-4">
-            {line.replace('## ', '')}
-          </h2>
-        );
-      } else if (line.startsWith('# ')) {
-        return (
-          <h1 key={index} className="text-3xl md:text-4xl font-bold text-[#0047AB] mt-8 mb-4">
-            {line.replace('# ', '')}
-          </h1>
-        );
-      } else if (line.startsWith('- ')) {
-        return (
-          <li key={index} className="text-gray-700 ml-6 mb-2">
-            {line.replace('- ', '')}
-          </li>
-        );
-      } else if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
-        return (
-          <p key={index} className="text-gray-800 font-bold my-4">
-            {line.replace(/\*\*/g, '')}
-          </p>
-        );
-      } else if (line.trim() === '') {
-        return <br key={index} />;
-      } else {
-        return (
-          <p key={index} className="text-gray-700 leading-relaxed mb-4">
-            {line}
-          </p>
-        );
-      }
-    });
-  };
 
   return (
     <div className="min-h-screen pt-20">
@@ -131,7 +95,7 @@ export default function BlogPost({ slug, onNavigate }: BlogPostProps) {
         <header className="mb-8">
           <div className="flex items-center gap-2 text-gray-600 mb-4">
             <Calendar className="w-4 h-4" />
-            <span>{formatDate(post.created_at)}</span>
+            <span>{post.created_at ? formatDate(post.created_at) : 'Date unavailable'}</span>
           </div>
 
           <h1 className="text-3xl md:text-5xl font-bold text-[#0047AB] mb-6">
@@ -177,7 +141,9 @@ export default function BlogPost({ slug, onNavigate }: BlogPostProps) {
         )}
 
         <div className="prose prose-lg max-w-none">
-          {renderContent(post.content)}
+          <Suspense fallback={<p role="status" className="text-gray-600">Loading article…</p>}>
+            <BlogContent content={post.content} />
+          </Suspense>
         </div>
 
         <div className="mt-12 pt-8 border-t border-gray-200">

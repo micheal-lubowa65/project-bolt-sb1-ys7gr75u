@@ -10,11 +10,14 @@ export function readRoute() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const page = Object.keys(pagePaths).find(key => (pagePaths[key].replace(/\/+$/, '') || '/') === path);
   if (page) return { page, slug: '' };
-  if (path.startsWith('/blog/')) return { page: 'blog-post', slug: decodeURIComponent(path.slice(6)) };
+  if (path.startsWith('/blog/')) {
+    try { return { page: 'blog-post', slug: decodeURIComponent(path.slice(6)) }; }
+    catch { return { page: 'not-found', slug: '' }; }
+  }
   return { page: 'not-found', slug: '' };
 }
 
-const metadata: Record<string, [string, string]> = {
+export const metadata: Record<string, [string, string]> = {
   home: ['JPM Foundation International | Healthcare, Education & Empowerment', 'Supporting underserved communities in Uganda through healthcare, education and community development. Registered charity number 1219824.'],
   about: ['About Us | JPM Foundation International', 'Learn about JPM Foundation International, founder Ms. Cissy Odu, our mission and our work empowering communities in Eastern Uganda.'],
   impact: ['Our Impact in Uganda | JPM Foundation International', 'Explore our impact in maternal health, child healthcare, education and economic empowerment across Eastern Uganda.'],
@@ -23,26 +26,73 @@ const metadata: Record<string, [string, string]> = {
   donate: ['Donate to Support Communities in Uganda | JPM Foundation International', 'Support healthcare, education and women’s empowerment in Uganda through JPM Foundation International. Help transform lives and restore dignity.'],
 };
 
-export function updateSeo(page: string, slug?: string, article?: { title: string; excerpt?: string; image_url?: string | null }) {
-  const [title, description] = article ? [`${article.title} | JPM Foundation International`, article.excerpt || 'Read an impact story from JPM Foundation International.'] : metadata[page] || ['JPM Foundation International', 'Healthcare, education and empowerment for communities in Uganda.'];
+export interface SeoArticle {
+  title: string;
+  excerpt?: string;
+  image_url?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export const organization = {
+  '@type': 'NGO', '@id': `${siteUrl}/#organization`,
+  name: 'JPM Foundation International', legalName: 'J PHEOBE MUZEI FOUNDATION INTERNATIONAL',
+  url: `${siteUrl}/`, logo: `${siteUrl}/jpm_new_logo.png`,
+  description: 'Healthcare, education and community development for underserved communities in Uganda.',
+  identifier: { '@type': 'PropertyValue', propertyID: 'Charity Commission for England and Wales', value: '1219824' },
+  founder: { '@type': 'Person', name: 'Cissy Odu' },
+  email: 'info.jpmf@gmail.com', telephone: '+44 7919 314980',
+  areaServed: { '@type': 'Country', name: 'Uganda' },
+};
+
+export function getPageSeo(page: string, slug?: string, article?: SeoArticle) {
+  const [title, rawDescription] = article ? [`${article.title} | JPM Foundation International`, article.excerpt || 'Read an impact story from JPM Foundation International.'] : metadata[page] || ['JPM Foundation International', 'Healthcare, education and empowerment for communities in Uganda.'];
+  const plainDescription = rawDescription.replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim();
+  const description = plainDescription.length > 170 ? `${plainDescription.slice(0, 167).replace(/\s+\S*$/, '')}…` : plainDescription;
+  const path = page === 'not-found' ? '/404.html' : pageUrl(page, slug);
+  const url = `${siteUrl}${path}`;
+  const image = new URL(article?.image_url || '/jpm_new_logo.png', siteUrl).href;
+  const noindex = ['login', 'admin-blog', 'not-found'].includes(page);
+  const label = article?.title || title.split(' | ')[0];
+  const breadcrumbs = [ { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` } ];
+  if (article) breadcrumbs.push({ '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog/` });
+  if (page !== 'home') breadcrumbs.push({ '@type': 'ListItem', position: breadcrumbs.length + 1, name: label, item: url });
+  const graph: object[] = [organization,
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: 'JPM Foundation International', url: `${siteUrl}/`, publisher: { '@id': organization['@id'] } },
+    { '@type': page === 'about' ? 'AboutPage' : page === 'contact' ? 'ContactPage' : 'WebPage', '@id': `${url}#webpage`, url, name: title, description, about: { '@id': organization['@id'] }, isPartOf: { '@id': `${siteUrl}/#website` } },
+  ];
+  if (page !== 'home' && !noindex) graph.push({ '@type': 'BreadcrumbList', itemListElement: breadcrumbs });
+  if (article) graph.push({ '@type': 'BlogPosting', '@id': `${url}#article`, headline: article.title, description, image,
+    mainEntityOfPage: url, author: { '@id': organization['@id'] }, publisher: { '@id': organization['@id'] },
+    ...(article.created_at ? { datePublished: article.created_at } : {}),
+    ...(article.updated_at ? { dateModified: article.updated_at } : {}),
+  });
+  return { title, description, url, image, noindex, schema: { '@context': 'https://schema.org', '@graph': graph } };
+}
+
+export function updateSeo(page: string, slug?: string, article?: SeoArticle) {
+  const { title, description, url, image, noindex, schema } = getPageSeo(page, slug, article);
   document.title = title;
   const setMeta = (attribute: string, name: string, content: string) => {
     let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`);
     if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, name); document.head.appendChild(element); }
     element.content = content;
   };
-  const url = siteUrl + pageUrl(page, slug);
   setMeta('name', 'description', description);
-  setMeta('name', 'robots', ['login', 'admin-blog', 'not-found'].includes(page) ? 'noindex,follow' : 'index,follow');
+  setMeta('name', 'robots', noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large');
   for (const prefix of ['og', 'twitter']) {
     const attr = prefix === 'og' ? 'property' : 'name';
     setMeta(attr, `${prefix}:title`, title);
     setMeta(attr, `${prefix}:description`, description);
-    setMeta(attr, `${prefix}:image`, article?.image_url || `${siteUrl}/jpm_new_logo.png`);
+    setMeta(attr, `${prefix}:image`, image);
     setMeta(attr, `${prefix}:image:alt`, article?.title || 'JPM Foundation International logo');
   }
   setMeta('property', 'og:url', url);
   setMeta('property', 'og:type', article ? 'article' : 'website');
   const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonical) canonical.href = url;
+  for (const name of ['og:image:width', 'og:image:height', 'og:image:type']) document.head.querySelector(`meta[property="${name}"]`)?.remove();
+  let structuredData = document.head.querySelector<HTMLScriptElement>('#seo-structured-data');
+  if (!structuredData) { structuredData = document.createElement('script'); structuredData.id = 'seo-structured-data'; structuredData.type = 'application/ld+json'; document.head.appendChild(structuredData); }
+  structuredData.textContent = JSON.stringify(schema);
 }

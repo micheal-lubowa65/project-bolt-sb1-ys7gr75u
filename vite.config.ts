@@ -8,7 +8,7 @@ export default defineConfig({
   ],
 
   optimizeDeps: {
-    exclude: ['lucide-react'],
+    include: ['lucide-react'],
   },
 
   server: {
@@ -21,7 +21,7 @@ export default defineConfig({
       plugins: [
         visualizer({
           filename: './dist/stats.html', // force location
-          open: true,
+          open: false,
           gzipSize: true,
           brotliSize: true,
         }),
