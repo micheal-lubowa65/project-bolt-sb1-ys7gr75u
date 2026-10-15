@@ -9,52 +9,68 @@ interface ImpactCounterProps {
 
 export default function ImpactCounter({ end, duration = 2000, label, suffix = '' }: ImpactCounterProps) {
   const [count, setCount] = useState(typeof window === 'undefined' ? end : 0);
-  const [hasAnimated, setHasAnimated] = useState(false);
   const counterRef = useRef<HTMLDivElement>(null);
-  const animationFrameRef = useRef<number>();
 
   useEffect(() => {
+    const element = counterRef.current;
+    if (!element) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches || duration <= 0 || typeof IntersectionObserver === 'undefined') {
+      setCount(end);
+      return;
+    }
+
+    let started = false;
+    let animationFrame: number | undefined;
+    setCount(0);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasAnimated) {
-            setHasAnimated(true);
+          if (entry.isIntersecting && !started) {
+            started = true;
+            observer.disconnect();
 
-            let startTime: number;
+            let startTime: number | undefined;
 
             const animate = (currentTime: number) => {
-              if (!startTime) startTime = currentTime;
+              if (startTime === undefined) startTime = currentTime;
               const progress = Math.min((currentTime - startTime) / duration, 1);
 
               setCount(Math.floor(progress * end));
 
               if (progress < 1) {
-                animationFrameRef.current = requestAnimationFrame(animate);
+                animationFrame = requestAnimationFrame(animate);
               }
             };
 
-            animationFrameRef.current = requestAnimationFrame(animate);
+            animationFrame = requestAnimationFrame(animate);
           }
         });
       },
       { threshold: 0.3 }
     );
 
-    if (counterRef.current) {
-      observer.observe(counterRef.current);
-    }
+    observer.observe(element);
 
-    return () => {
-      if (animationFrameRef.current !== undefined) cancelAnimationFrame(animationFrameRef.current);
-      if (counterRef.current) {
-        observer.unobserve(counterRef.current);
+    const handleReducedMotion = () => {
+      if (reducedMotion.matches) {
+        observer.disconnect();
+        if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+        setCount(end);
       }
     };
-  }, [end, duration, hasAnimated]);
+    reducedMotion.addEventListener('change', handleReducedMotion);
+
+    return () => {
+      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      reducedMotion.removeEventListener('change', handleReducedMotion);
+    };
+  }, [end, duration]);
 
   return (
     <div ref={counterRef} className="text-center">
-      <div className="text-4xl md:text-5xl font-bold text-[#A855F7] mb-2">
+      <div className="text-4xl md:text-5xl font-bold text-[#A855F7] mb-2 tabular-nums">
         {count}{suffix}
       </div>
       <div className="text-sm md:text-base text-white font-medium">{label}</div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Heart, Stethoscope, GraduationCap, Users, ArrowRight } from 'lucide-react';
 import Button from '../components/Button';
+import LoveButton from '../components/LoveButton';
 import PillarCard from '../components/PillarCard';
 import ImpactCounter from '../components/ImpactCounter';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
@@ -217,9 +218,7 @@ export default function Home({ onNavigate }: HomeProps) {
                         alt="Ms. Cissy Odu, Founder"
                         className="relative w-full h-full object-cover rounded-full shadow-xl -rotate-6"
                       />
-                      <div className="absolute -bottom-2 -right-2 bg-gradient-to-br from-[#0047AB] to-[#A855F7] rounded-full p-3 shadow-lg">
-                        <Heart className="w-6 h-6 text-white" />
-                      </div>
+                      <LoveButton />
                     </div>
 
                     <div className="text-center">
