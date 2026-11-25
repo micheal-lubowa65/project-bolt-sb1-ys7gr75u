@@ -23,7 +23,7 @@ export const metadata: Record<string, [string, string]> = {
   impact: ['Our Impact in Uganda | JPM Foundation International', 'Explore our impact in maternal health, child healthcare, education and economic empowerment across Eastern Uganda.'],
   blog: ['Impact Stories & Updates | JPM Foundation International', 'Read stories of hope, healthcare support and community transformation, plus impact reports from JPM Foundation International.'],
   contact: ['Contact Us | JPM Foundation International', 'Contact JPM Foundation International to support our work, ask questions or share a message of hope for communities in Uganda.'],
-  donate: ['Donate to Support Communities in Uganda | JPM Foundation International', 'Support healthcare, education and women’s empowerment in Uganda through JPM Foundation International. Help transform lives and restore dignity.'],
+  donate: ['Donate Securely | JPM Foundation International', 'Make a one-time or monthly donation to JPM Foundation International. Secure Stripe checkout supporting healthcare, education and women’s empowerment in Uganda.'],
 };
 
 export interface SeoArticle {
@@ -43,6 +43,12 @@ export const organization = {
   founder: { '@type': 'Person', name: 'Cissy Odu' },
   email: 'info.jpmf@gmail.com', telephone: '+44 7919 314980',
   areaServed: { '@type': 'Country', name: 'Uganda' },
+  knowsAbout: ['Healthcare', 'Education', 'Women empowerment', 'Community development', 'Uganda'],
+  potentialAction: {
+    '@type': 'DonateAction',
+    name: 'Donate to JPM Foundation International',
+    target: `${siteUrl}/donate/`,
+  },
 };
 
 export function getPageSeo(page: string, slug?: string, article?: SeoArticle) {
@@ -79,7 +85,9 @@ export function updateSeo(page: string, slug?: string, article?: SeoArticle) {
     element.content = content;
   };
   setMeta('name', 'description', description);
-  setMeta('name', 'robots', noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large');
+  setMeta('name', 'robots', noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
+  setMeta('name', 'theme-color', '#0047AB');
+  setMeta('name', 'author', 'JPM Foundation International');
   for (const prefix of ['og', 'twitter']) {
     const attr = prefix === 'og' ? 'property' : 'name';
     setMeta(attr, `${prefix}:title`, title);
@@ -89,6 +97,9 @@ export function updateSeo(page: string, slug?: string, article?: SeoArticle) {
   }
   setMeta('property', 'og:url', url);
   setMeta('property', 'og:type', article ? 'article' : 'website');
+  setMeta('property', 'og:locale', 'en_GB');
+  setMeta('property', 'og:site_name', 'JPM Foundation International');
+  setMeta('name', 'twitter:card', 'summary_large_image');
   const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonical) canonical.href = url;
   for (const name of ['og:image:width', 'og:image:height', 'og:image:type']) document.head.querySelector(`meta[property="${name}"]`)?.remove();

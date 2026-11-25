@@ -45,7 +45,9 @@ try {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, html);
   }
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.filter(route => !['login','admin-blog','not-found'].includes(route.page)).map(route => `  <url><loc>https://jpmfoundation.com${escape(route.path)}</loc>${route.article?.updated_at ? `<lastmod>${escape(new Date(route.article.updated_at).toISOString())}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
+  const priorityFor = (page) => ({ home: '1.0', donate: '0.9', about: '0.8', impact: '0.8', blog: '0.8', contact: '0.7' }[page] || (page === 'blog-post' ? '0.6' : '0.5'));
+  const changefreqFor = (page) => ({ home: 'weekly', donate: 'monthly', blog: 'weekly', 'blog-post': 'monthly' }[page] || 'monthly');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.filter(route => !['login','admin-blog','not-found'].includes(route.page)).map(route => `  <url><loc>https://jpmfoundation.com${escape(route.path)}</loc>${route.article?.updated_at ? `<lastmod>${escape(new Date(route.article.updated_at).toISOString())}</lastmod>` : ''}<changefreq>${changefreqFor(route.page)}</changefreq><priority>${priorityFor(route.page)}</priority></url>`).join('\n')}\n</urlset>\n`;
   await writeFile('dist/sitemap.xml', sitemap);
   await writeFile('public/sitemap.xml', sitemap);
   console.log(`Prerendered ${routes.length} pages, including ${posts.length} published blogs. Sitemap updated.`);

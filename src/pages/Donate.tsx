@@ -1,18 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Heart, Shield, CheckCircle, CreditCard, Loader2 } from 'lucide-react';
 import Button from '../components/Button';
-import { submitDonation } from '../lib/database';
+import { createDonationCheckout, DonationFrequency } from '../lib/database';
 
 export default function Donate() {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState('');
   const [selectedTier, setSelectedTier] = useState<string>('');
+  const [frequency, setFrequency] = useState<DonationFrequency>('one_time');
   const [donorName, setDonorName] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
   const [donorMessage, setDonorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitCanceled, setSubmitCanceled] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const donation = params.get('donation');
+    if (donation === 'success') {
+      setSubmitSuccess(true);
+    } else if (donation === 'canceled') {
+      setSubmitCanceled(true);
+    }
+
+    if (donation) {
+      params.delete('donation');
+      const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', next);
+    }
+  }, []);
 
   const donationTiers = [
     {
@@ -26,7 +44,7 @@ export default function Donate() {
       id: 'education',
       title: 'Education Sponsorship',
       amounts: [30, 60, 120, 300],
-      impact: 'Sponsor a child\'s education for a month',
+      impact: "Sponsor a child's education for a month",
       description: 'Cover school fees, learning materials, and mentorship programs for students.',
     },
     {
@@ -40,6 +58,11 @@ export default function Donate() {
 
   const handleDonate = async () => {
     const amount = selectedAmount || parseFloat(customAmount);
+
+    if (!selectedTier) {
+      setSubmitError('Please select a donation category.');
+      return;
+    }
 
     if (!amount || amount <= 0) {
       setSubmitError('Please select or enter a donation amount.');
@@ -58,32 +81,29 @@ export default function Donate() {
 
     setIsSubmitting(true);
     setSubmitError('');
+    setSubmitCanceled(false);
 
     try {
-      await submitDonation({
+      const { url } = await createDonationCheckout({
         donor_name: donorName,
         donor_email: donorEmail,
         amount,
         tier: selectedTier,
         message: donorMessage || undefined,
+        frequency,
       });
 
-      setSubmitSuccess(true);
-      setSelectedAmount(null);
-      setCustomAmount('');
-      setDonorName('');
-      setDonorEmail('');
-      setDonorMessage('');
-
-      setTimeout(() => setSubmitSuccess(false), 10000);
+      window.location.href = url;
     } catch (error) {
-      console.error('Donation form error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to process donation. Please try again.';
+      console.error('Donation checkout error:', error);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to start secure checkout. Please try again.';
       setSubmitError(errorMessage);
-    } finally {
       setIsSubmitting(false);
     }
   };
+
+  const amountLabel = frequency === 'monthly' ? '/mo' : '';
 
   return (
     <div className="min-h-screen pt-20">
@@ -118,7 +138,11 @@ export default function Donate() {
                 <p className={`text-sm mb-4 ${selectedTier === tier.id ? 'text-gray-100' : 'text-gray-600'}`}>
                   {tier.description}
                 </p>
-                <div className={`flex items-center gap-2 text-sm font-semibold ${selectedTier === tier.id ? 'text-white' : 'text-[#A855F7]'}`}>
+                <div
+                  className={`flex items-center gap-2 text-sm font-semibold ${
+                    selectedTier === tier.id ? 'text-white' : 'text-[#A855F7]'
+                  }`}
+                >
                   <CheckCircle className="w-4 h-4" />
                   <span>{tier.impact}</span>
                 </div>
@@ -133,12 +157,54 @@ export default function Donate() {
                   Choose Your Donation Amount
                 </h3>
 
+                <div className="flex gap-2 p-1 bg-white rounded-lg border-2 border-gray-200 mb-6">
+                  <button
+                    type="button"
+                    onClick={() => setFrequency('one_time')}
+                    className={`flex-1 py-3 rounded-md font-semibold transition-all ${
+                      frequency === 'one_time'
+                        ? 'bg-[#0047AB] text-white shadow'
+                        : 'text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    One-time
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFrequency('monthly')}
+                    className={`flex-1 py-3 rounded-md font-semibold transition-all ${
+                      frequency === 'monthly'
+                        ? 'bg-[#0047AB] text-white shadow'
+                        : 'text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    Monthly
+                  </button>
+                </div>
+
+                {frequency === 'monthly' && (
+                  <p className="text-sm text-center text-gray-600 mb-6">
+                    Monthly gifts provide steady support. You’ll get invoices, receipts, and renewal reminders by
+                    email. Manage or cancel anytime in the{' '}
+                    <a
+                      className="text-[#0047AB] underline font-semibold"
+                      href="https://billing.stripe.com/p/login/eVq9ATaZkfao7WmaosdUY00"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      donor billing portal
+                    </a>
+                    .
+                  </p>
+                )}
+
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   {donationTiers
                     .find((t) => t.id === selectedTier)
                     ?.amounts.map((amount) => (
                       <button
                         key={amount}
+                        type="button"
                         onClick={() => {
                           setSelectedAmount(amount);
                           setCustomAmount('');
@@ -150,13 +216,14 @@ export default function Donate() {
                         }`}
                       >
                         ${amount}
+                        {amountLabel}
                       </button>
                     ))}
                 </div>
 
                 <div className="relative">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Or enter a custom amount
+                    Or enter a custom amount{frequency === 'monthly' ? ' per month' : ''}
                   </label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 text-lg">
@@ -185,9 +252,7 @@ export default function Donate() {
 
                 <div className="space-y-4 mb-6">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Your Name *
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Your Name *</label>
                     <input
                       type="text"
                       value={donorName}
@@ -198,9 +263,7 @@ export default function Donate() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Email Address *
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address *</label>
                     <input
                       type="email"
                       value={donorEmail}
@@ -211,9 +274,7 @@ export default function Donate() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Message (optional)
-                    </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Message (optional)</label>
                     <textarea
                       value={donorMessage}
                       onChange={(e) => setDonorMessage(e.target.value)}
@@ -226,7 +287,27 @@ export default function Donate() {
 
                 {submitSuccess && (
                   <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-4">
-                    Thank you for your generous donation! Your support makes a real difference in transforming lives.
+                    Thank you for your generous donation! Your payment was submitted securely through Stripe.
+                    Check your email for your receipt and invoice
+                    {frequency === 'monthly'
+                      ? '. Monthly donors also get renewal reminders and failed-payment notices, and can manage billing here: '
+                      : '.'}
+                    {frequency === 'monthly' && (
+                      <a
+                        className="underline font-semibold"
+                        href="https://billing.stripe.com/p/login/eVq9ATaZkfao7WmaosdUY00"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Donor billing portal
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {submitCanceled && (
+                  <div className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg mb-4">
+                    Checkout was canceled. You can update your gift and try again whenever you’re ready.
                   </div>
                 )}
 
@@ -248,7 +329,11 @@ export default function Donate() {
                   ) : (
                     <Heart className="w-5 h-5 mr-2" />
                   )}
-                  {isSubmitting ? 'Processing...' : 'Complete Donation'}
+                  {isSubmitting
+                    ? 'Redirecting to Stripe...'
+                    : frequency === 'monthly'
+                      ? 'Donate monthly with Stripe'
+                      : 'Donate securely with Stripe'}
                 </Button>
               </div>
 
@@ -256,7 +341,7 @@ export default function Donate() {
                 <div className="flex flex-col items-center gap-2">
                   <Shield className="w-8 h-8 text-[#0047AB]" />
                   <p className="text-sm font-semibold text-gray-700">Secure Payment</p>
-                  <p className="text-xs text-gray-600">Your data is protected</p>
+                  <p className="text-xs text-gray-600">Processed by Stripe Checkout</p>
                 </div>
                 <div className="flex flex-col items-center gap-2">
                   <CheckCircle className="w-8 h-8 text-[#0047AB]" />

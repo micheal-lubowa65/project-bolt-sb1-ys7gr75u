@@ -20,6 +20,9 @@ export interface MessageOfHope {
   created_at?: string;
 }
 
+export type DonationFrequency = 'one_time' | 'monthly';
+export type DonationPaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+
 export interface Donation {
   id?: string;
   donor_name: string;
@@ -27,7 +30,29 @@ export interface Donation {
   amount: number;
   tier: string;
   message?: string;
+  payment_status?: DonationPaymentStatus;
+  currency?: string;
+  frequency?: DonationFrequency;
+  stripe_checkout_session_id?: string | null;
+  stripe_payment_intent_id?: string | null;
+  stripe_subscription_id?: string | null;
+  stripe_invoice_id?: string | null;
+  receipt_url?: string | null;
+  hosted_invoice_url?: string | null;
+  invoice_pdf_url?: string | null;
+  last_reminder_at?: string | null;
+  reminder_count?: number;
+  paid_at?: string | null;
   created_at?: string;
+}
+
+export interface CreateDonationCheckoutInput {
+  donor_name: string;
+  donor_email: string;
+  amount: number;
+  tier: string;
+  message?: string;
+  frequency: DonationFrequency;
 }
 
 export interface Blog {
@@ -121,7 +146,8 @@ export async function submitMessageOfHope(message: Omit<MessageOfHope, 'id' | 'c
   return { success: true };
 }
 
-export async function submitDonation(donation: Omit<Donation, 'id' | 'created_at'>) {
+/** Starts Stripe Checkout (one-time or monthly). Does not write to donations — webhook does. */
+export async function createDonationCheckout(donation: CreateDonationCheckoutInput) {
   if (!donation.donor_name?.trim()) {
     throw new Error('Donor name is required');
   }
@@ -134,27 +160,36 @@ export async function submitDonation(donation: Omit<Donation, 'id' | 'created_at
   if (!donation.tier?.trim()) {
     throw new Error('Donation tier is required');
   }
-
-  const insertData: Record<string, string | number> = {
-    donor_name: donation.donor_name.trim(),
-    donor_email: donation.donor_email.trim(),
-    amount: donation.amount,
-    tier: donation.tier.trim()
-  };
-
-  if (donation.message?.trim()) {
-    insertData.message = donation.message.trim();
+  if (donation.frequency !== 'one_time' && donation.frequency !== 'monthly') {
+    throw new Error('Invalid donation frequency');
   }
 
-  const { error } = await supabase
-    .from('donations')
-    .insert([insertData]);
+  const { data, error } = await supabase.functions.invoke('create-donation-checkout', {
+    body: {
+      donor_name: donation.donor_name.trim(),
+      donor_email: donation.donor_email.trim(),
+      amount: donation.amount,
+      tier: donation.tier.trim(),
+      message: donation.message?.trim() || undefined,
+      frequency: donation.frequency,
+    },
+  });
 
   if (error) {
-    console.error('Supabase donation insert error:', error);
-    throw new Error(error.message || 'Failed to submit donation');
+    console.error('create-donation-checkout error:', error);
+    throw new Error(error.message || 'Failed to start secure checkout');
   }
-  return { success: true };
+
+  const url = (data as { url?: string; error?: string } | null)?.url;
+  const remoteError = (data as { error?: string } | null)?.error;
+  if (remoteError) {
+    throw new Error(remoteError);
+  }
+  if (!url) {
+    throw new Error('Checkout URL was not returned');
+  }
+
+  return { url };
 }
 
 export async function getPublishedBlogs() {

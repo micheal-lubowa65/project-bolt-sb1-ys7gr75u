@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /login/
+Disallow: /admin-blog/
 
 Sitemap: https://jpmfoundation.com/sitemap.xml

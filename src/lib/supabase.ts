@@ -1,32 +1,32 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+
+const isConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 let supabase: SupabaseClient;
 
-if (supabaseUrl && supabaseAnonKey) {
+if (isConfigured) {
   supabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
+      detectSessionInUrl: true,
     },
     global: {
       headers: {
-        'X-Client-Info': 'jpm-foundation-web'
-      }
-    }
+        'X-Client-Info': 'jpm-foundation-web',
+      },
+    },
   });
-  console.log('✅ Supabase client initialized successfully');
-  console.log('Supabase URL:', supabaseUrl);
-  console.log('Anon Key (first 20 chars):', supabaseAnonKey.substring(0, 20) + '...');
+
+  if (import.meta.env.DEV) {
+    console.log('✅ Supabase client initialized:', supabaseUrl);
+  }
 } else {
   supabase = createClient('https://placeholder.supabase.co', 'placeholder-key');
-  console.error('❌ Supabase credentials not configured. Database features will not work.');
-  console.error('Missing:', {
-    url: !supabaseUrl,
-    key: !supabaseAnonKey
-  });
+  console.error('❌ Supabase credentials missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env');
 }
 
-export { supabase };
+export { supabase, isConfigured };

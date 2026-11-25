@@ -24,9 +24,7 @@ The browser might be caching old session data or tokens.
 ### 2. Check Browser Console
 Open DevTools (F12) and check the Console tab. You should see:
 ```
-✅ Supabase client initialized successfully
-Supabase URL: https://tvsdkupxiwgcuneuzigf.supabase.co
-Anon Key (first 20 chars): eyJhbGciOiJIUzI1NiIs...
+✅ Supabase client initialized: https://tvsdkupxiwgcuneuzigf.supabase.co
 ```
 
 If you see this, the client is configured correctly.

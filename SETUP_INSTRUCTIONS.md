@@ -85,9 +85,7 @@ To verify data is being saved:
 ### Other Issues
 
 1. **Check browser console** (press F12) - You should see:
-   - "✅ Supabase client initialized successfully"
-   - "Supabase URL: https://tvsdkupxiwgcuneuzigf.supabase.co"
-   - "Anon Key (first 20 chars): eyJhbGciOiJIUzI1NiIs..."
+   - "✅ Supabase client initialized: https://tvsdkupxiwgcuneuzigf.supabase.co"
 
 2. **If credentials not configured:**
    ```bash

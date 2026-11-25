@@ -636,7 +636,11 @@ export default function AdminBlog({ onNavigate }: AdminBlogProps) {
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Donor Name</th>
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Email</th>
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Amount</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-700">Frequency</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Tier</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-700">Stripe Session</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-700">Docs</th>
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Message</th>
                           <th className="text-left py-3 px-4 font-semibold text-gray-700">Date</th>
                         </tr>
@@ -648,10 +652,53 @@ export default function AdminBlog({ onNavigate }: AdminBlogProps) {
                             <td className="py-3 px-4">{donation.donor_email}</td>
                             <td className="py-3 px-4 font-semibold text-green-600">
                               ${donation.amount.toLocaleString()}
+                              {donation.frequency === 'monthly' ? '/mo' : ''}
+                            </td>
+                            <td className="py-3 px-4 capitalize">
+                              {(donation.frequency || 'one_time').replace('_', '-')}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`inline-flex px-2 py-1 rounded text-xs font-semibold ${
+                                  donation.payment_status === 'paid'
+                                    ? 'bg-green-100 text-green-800'
+                                    : donation.payment_status === 'failed'
+                                      ? 'bg-red-100 text-red-800'
+                                      : 'bg-gray-100 text-gray-700'
+                                }`}
+                              >
+                                {donation.payment_status || 'pending'}
+                              </span>
+                              {(donation.reminder_count || 0) > 0 && (
+                                <div className="text-xs text-amber-700 mt-1">
+                                  Reminders: {donation.reminder_count}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 px-4">{donation.tier}</td>
+                            <td className="py-3 px-4 text-xs font-mono max-w-[140px] truncate" title={donation.stripe_checkout_session_id || donation.stripe_subscription_id || ''}>
+                              {donation.stripe_checkout_session_id || donation.stripe_subscription_id || '—'}
+                            </td>
+                            <td className="py-3 px-4 text-xs space-y-1">
+                              {donation.receipt_url && (
+                                <a className="block text-[#0047AB] underline" href={donation.receipt_url} target="_blank" rel="noreferrer">
+                                  Receipt
+                                </a>
+                              )}
+                              {donation.hosted_invoice_url && (
+                                <a className="block text-[#0047AB] underline" href={donation.hosted_invoice_url} target="_blank" rel="noreferrer">
+                                  Invoice
+                                </a>
+                              )}
+                              {donation.invoice_pdf_url && (
+                                <a className="block text-[#0047AB] underline" href={donation.invoice_pdf_url} target="_blank" rel="noreferrer">
+                                  PDF
+                                </a>
+                              )}
+                              {!donation.receipt_url && !donation.hosted_invoice_url && !donation.invoice_pdf_url && '—'}
+                            </td>
                             <td className="py-3 px-4 max-w-xs truncate">{donation.message || 'N/A'}</td>
-                            <td className="py-3 px-4 text-sm text-gray-600">{formatDate(donation.created_at)}</td>
+                            <td className="py-3 px-4 text-sm text-gray-600">{formatDate(donation.paid_at || donation.created_at)}</td>
                           </tr>
                         ))}
                       </tbody>
