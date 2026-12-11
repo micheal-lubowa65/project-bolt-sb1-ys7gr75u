@@ -102,7 +102,7 @@ export default function About() {
                   />
                 </div>
                 <h3 className="text-2xl font-bold mb-4">Ms. Cissy Odu</h3>
-                <p className="text-lg mb-4">Founder & Chief Operating Officer</p>
+                <p className="text-lg mb-4">Founder & Executive Director</p>
                 <blockquote className="italic text-gray-100 border-l-4 border-white pl-4">
                   "Every individual deserves to live with dignity and a sense of purpose, regardless of any physical or social differences."
                 </blockquote>
@@ -179,12 +179,12 @@ export default function About() {
               ref={operationSection.elementRef as React.RefObject<HTMLDivElement>}
               className={`scroll-animate-right scroll-delay-200 ${operationSection.isVisible ? 'scroll-visible' : ''}`}
             >
-              <h3 className="text-2xl font-bold text-[#A855F7] mb-4">Our Operation</h3>
+              <h3 className="text-2xl font-bold text-[#A855F7] mb-4">Organizational Structure</h3>
               <p className="text-gray-700 mb-4 leading-relaxed text-justify">
-                JPM Foundation International operates within a robust organizational framework comprising a Board of Trustees, Chief Operating Officer, Regional Ambassadors, Community Representatives, and Community Support Teams.
+                JPM Foundation International is governed through three institutional levels. The Board of Trustees, led by the Chief Trustee, provides strategic direction, independent oversight and accountability. Executive Management, headed by the Executive Director and comprising the Programme Director, Country Director, Secretary and Treasurer, translates the Board’s direction into plans, programmes and measurable outcomes. Community Leadership, made up of Community Representatives and Community Support Teams, ensures the communities served take part in identifying needs, shaping interventions and monitoring impact.
               </p>
               <p className="text-gray-700 leading-relaxed text-justify">
-                Each plays a vital role in providing overall oversight, strategic planning and implementation direction, regional coordination, grassroots supervision, and project execution. The organization upholds strong operational ethics and adheres to a strict code of conduct, ensuring transparency and accountability in all operations.
+                The Executive Director reports to the Board; the Programme Director, Country Director, Secretary and Treasurer report to the Executive Director, with the Treasurer providing financial oversight reports to the Board. Each country operation is led by a Country Director, while the Programme Director provides technical oversight of programme design and delivery across the Foundation.
               </p>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function About() {
             </blockquote>
             <footer className="mt-6 text-right">
               <p className="font-bold text-[#0047AB]">— Ms. Cissy Odu</p>
-              <p className="text-gray-600">Founder & Chief Operating Officer</p>
+              <p className="text-gray-600">Founder & Executive Director</p>
             </footer>
           </div>
         </div>

@@ -1,0 +1,208 @@
+.team-chart {
+  --branch: #94a4b5;
+  --portrait-size: 100px;
+}
+
+.team-chart .level-box {
+  scroll-margin-top: 6rem;
+  padding: clamp(18px, 4vw, 40px);
+  background: linear-gradient(150deg, var(--wash), white 70%);
+  border: 1px solid var(--wash);
+  border-radius: 16px;
+}
+
+.team-chart .level-board { --ink: #224e89; --wash: #e8f0fb; }
+.team-chart .level-exec { --ink: #754288; --wash: #f1eaf7; }
+.team-chart .level-comm { --ink: #246753; --wash: #e6f3ed; }
+
+.team-chart .level-label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+  font-size: clamp(17px, 2.2vw, 23px);
+  font-weight: 650;
+  margin-bottom: 20px;
+}
+
+.team-chart .level-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: .2;
+}
+
+.team-chart .apex-row,
+.team-chart .inter-connector {
+  display: flex;
+  justify-content: center;
+}
+
+.team-chart .member-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.team-chart .photo-frame {
+  box-sizing: border-box;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  flex: none;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--ink) 0 45%, var(--wash) 65%);
+}
+
+.team-chart .photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: white;
+  object-fit: cover;
+  object-position: center 24%;
+}
+
+.team-chart .member-name {
+  margin: 9px 0 5px;
+  color: #182a3c;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.team-chart .apex .member-name { font-size: 20px; }
+
+.team-chart .member-role {
+  padding: 4px 12px;
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 285px;
+}
+
+.team-chart .tree-branch {
+  height: 32px;
+  position: relative;
+}
+
+.team-chart .tree-branch::before,
+.team-chart .sub-col::before {
+  content: '';
+  position: absolute;
+  height: 16px;
+  border-left: 1px solid var(--branch);
+  left: 50%;
+}
+
+.team-chart .tree-branch::after {
+  content: '';
+  position: absolute;
+  inset: 16px 12.5% auto;
+  border-top: 1px solid var(--branch);
+}
+
+.team-chart .sub-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.team-chart .sub-col { position: relative; padding: 0 5px; }
+.team-chart .sub-col::before { bottom: 100%; }
+
+.team-chart .inter-connector { height: 28px; }
+.team-chart .line-solid,
+.team-chart .line-dashed-green {
+  position: relative;
+  color: #53677b;
+  border-left: 2px solid currentColor;
+}
+.team-chart .line-dashed-green { color: #246753; border-left-style: dashed; }
+.team-chart .inter-connector > div::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  border: 4px solid transparent;
+  border-bottom: 0;
+  border-top: 5px solid currentColor;
+}
+
+@media (max-width: 640px) {
+  .team-chart { --portrait-size: 80px; }
+  .team-chart .tree-branch { height: 16px; }
+  .team-chart .tree-branch::after { display: none; }
+  .team-chart .sub-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    border-top: 1px solid var(--branch);
+    border-left: 1px solid var(--branch);
+    padding: 12px 0 0 14px;
+  }
+  .team-chart .sub-col { padding: 0; }
+  .team-chart .sub-col::before {
+    left: -14px;
+    top: 50%;
+    width: 14px;
+    height: 0;
+    border-top: 1px solid var(--branch);
+  }
+  .team-chart .sub-col .member-card {
+    display: grid;
+    grid-template-columns: var(--portrait-size) 1fr;
+    column-gap: 12px;
+    justify-items: start;
+    text-align: left;
+  }
+  .team-chart .sub-col .photo-frame { grid-row: span 2; }
+  .team-chart .sub-col .member-name { align-self: end; margin: 0 0 4px; }
+  .team-chart .sub-col .member-role { align-self: start; }
+}
+
+.team-chart .photo-frame { cursor: pointer; position: relative; }
+.team-chart .photo-frame:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .team-chart .photo-frame:hover {
+    transform: scale(1.55);
+    z-index: 2;
+    box-shadow: 0 6px 18px #182a3c30;
+  }
+}
+
+.team-portrait-preview {
+  margin: auto;
+  width: min(90vw, 410px);
+  max-height: 90dvh;
+  overflow: auto;
+  border-radius: 14px;
+  color: #182a3c;
+  text-align: center;
+}
+.team-portrait-preview::backdrop { background: rgb(15 24 40 / 72%); }
+.team-portrait-preview img { width: 100%; height: min(48dvh, 340px); object-fit: contain; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .team-heading { animation: team-enter 950ms 100ms cubic-bezier(.2,.7,.2,1) backwards; }
+  .team-chart .member-card {
+    transition: opacity 460ms ease-out, transform 460ms ease-out;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .team-chart .team-offscreen > .member-card {
+    opacity: .4;
+    transform: translateY(8px);
+    transition: none;
+  }
+  .team-chart .sub-col:nth-child(2) { --reveal-delay: 80ms; }
+  .team-chart .sub-col:nth-child(3) { --reveal-delay: 160ms; }
+  .team-chart .sub-col:nth-child(4) { --reveal-delay: 240ms; }
+  .team-chart .photo-frame { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
+}
+
+@keyframes team-enter {
+  from { opacity: .25; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}

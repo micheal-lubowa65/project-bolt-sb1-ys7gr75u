@@ -76,6 +76,11 @@ export default function Footer({ onNavigate }: FooterProps) {
                 </a>
               </li>
               <li>
+                <a href={pageUrl('our-team')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('our-team'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
+                  Our Team
+                </a>
+              </li>
+              <li>
                 <a href={pageUrl('impact')} onClick={(event) => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigate('impact'); }} className="text-sm hover:text-[#A855F7] transition-all hover:translate-x-1 inline-block">
                   Our Impact
                 </a>

@@ -1,5 +1,5 @@
 export const siteUrl = 'https://jpmfoundation.com';
-export const pagePaths: Record<string, string> = { home: '/', about: '/about/', impact: '/impact/', blog: '/blog/', contact: '/contact/', donate: '/donate/', login: '/login/', 'admin-blog': '/admin-blog/' };
+export const pagePaths: Record<string, string> = { home: '/', about: '/about/', 'our-team': '/our-team/', impact: '/impact/', blog: '/blog/', contact: '/contact/', donate: '/donate/', login: '/login/', 'admin-blog': '/admin-blog/' };
 
 export function pageUrl(page: string, slug?: string) {
   return page === 'blog-post' ? `/blog/${encodeURIComponent(slug || '')}/` : pagePaths[page] || '/';
@@ -20,6 +20,7 @@ export function readRoute() {
 export const metadata: Record<string, [string, string]> = {
   home: ['JPM Foundation International | Healthcare, Education & Empowerment', 'Supporting underserved communities in Uganda through healthcare, education and community development. Registered charity number 1219824.'],
   about: ['About Us | JPM Foundation International', 'Learn about JPM Foundation International, founder Ms. Cissy Odu, our mission and our work empowering communities in Eastern Uganda.'],
+  'our-team': ['Our Team | JPM Foundation International', 'Meet the trustees, executive management and community leadership of JPM Foundation International.'],
   impact: ['Our Impact in Uganda | JPM Foundation International', 'Explore our impact in maternal health, child healthcare, education and economic empowerment across Eastern Uganda.'],
   blog: ['Impact Stories & Updates | JPM Foundation International', 'Read stories of hope, healthcare support and community transformation, plus impact reports from JPM Foundation International.'],
   contact: ['Contact Us | JPM Foundation International', 'Contact JPM Foundation International to support our work, ask questions or share a message of hope for communities in Uganda.'],

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Header from '../src/components/Header';
 import Footer from '../src/components/Footer';
 import Home from '../src/pages/Home';
+import OurTeam from '../src/pages/OurTeam';
 import About from '../src/pages/About';
 import Impact from '../src/pages/Impact';
 import Contact from '../src/pages/Contact';
@@ -18,6 +19,7 @@ export function renderPage(page: string, posts: Blog[], article?: Blog) {
   switch (page) {
     case 'home': content = <Home onNavigate={navigate} />; break;
     case 'about': content = <About />; break;
+    case 'our-team': content = <OurTeam />; break;
     case 'impact': content = <Impact />; break;
     case 'contact': content = <Contact />; break;
     case 'donate': content = <Donate />; break;

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
+import OurTeam from './pages/OurTeam';
 import About from './pages/About';
 import Impact from './pages/Impact';
 import Blog from './pages/Blog';
@@ -42,6 +43,8 @@ function App() {
         return <Home onNavigate={handleNavigation} />;
       case 'about':
         return <About />;
+      case 'our-team':
+        return <OurTeam />;
       case 'impact':
         return <Impact />;
       case 'blog':

@@ -13,6 +13,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   const navigation = [
     { name: 'Home', href: 'home' },
     { name: 'About Us', href: 'about' },
+    { name: 'Our Team', href: 'our-team' },
     { name: 'Our Impact', href: 'impact' },
     { name: 'Blog', href: 'blog' },
     { name: 'Contact', href: 'contact' },
